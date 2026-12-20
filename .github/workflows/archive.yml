@@ -25,7 +25,7 @@ jobs:
           command -v jq >/dev/null 2>&1 || sudo apt-get install -y jq
           command -v zip >/dev/null 2>&1 || sudo apt-get install -y zip
 
-      - name: Fetch repository list (with pagination)
+     - name: Fetch repository list (with pagination)
         id: fetch
         env:
           BASE_URL: ${{ inputs.target_url }}
@@ -39,25 +39,40 @@ jobs:
           LIMIT=50
           : > "$WORKDIR/repos.jsonl"
 
+          UA="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
+
           echo "Fetching repository list from ${BASE_URL}..."
           while true; do
-            RESPONSE=$(curl -fsSL --retry 3 --retry-delay 2 \
+            HTTP_CODE=$(curl -sS -L --retry 3 --retry-delay 2 \
+              -A "$UA" \
+              -H "Accept: application/json" \
+              -o "$WORKDIR/page.json" \
+              -w "%{http_code}" \
               "${BASE_URL}/api/v1/repos/search?page=${PAGE}&limit=${LIMIT}")
 
-            if ! echo "$RESPONSE" | jq -e '.data | type == "array"' >/dev/null 2>&1; then
-              echo "::error::Unexpected API response on page ${PAGE}"
-              echo "$RESPONSE" | head -c 500
+            if [ "$HTTP_CODE" -ne 200 ]; then
+              echo "::error::HTTP ${HTTP_CODE} on page ${PAGE}"
+              echo "--- Response body (first 500 chars) ---"
+              head -c 500 "$WORKDIR/page.json" || true
+              echo ""
               exit 1
             fi
 
-            COUNT=$(echo "$RESPONSE" | jq '.data | length')
+            if ! jq -e '.data | type == "array"' "$WORKDIR/page.json" >/dev/null 2>&1; then
+              echo "::error::Unexpected API response on page ${PAGE}"
+              head -c 500 "$WORKDIR/page.json" || true
+              echo ""
+              exit 1
+            fi
+
+            COUNT=$(jq '.data | length' "$WORKDIR/page.json")
             echo "Page ${PAGE}: ${COUNT} repositories"
 
             if [ "$COUNT" -eq 0 ]; then
               break
             fi
 
-            echo "$RESPONSE" | jq -c '.data[]' >> "$WORKDIR/repos.jsonl"
+            jq -c '.data[]' "$WORKDIR/page.json" >> "$WORKDIR/repos.jsonl"
 
             if [ "$COUNT" -lt "$LIMIT" ]; then
               break
@@ -65,6 +80,7 @@ jobs:
             PAGE=$((PAGE + 1))
           done
 
+          rm -f "$WORKDIR/page.json"
           TOTAL=$(wc -l < "$WORKDIR/repos.jsonl" | tr -d ' ')
           echo "Total repositories found: ${TOTAL}"
           echo "total=${TOTAL}" >> "$GITHUB_OUTPUT"
@@ -73,7 +89,6 @@ jobs:
             echo "::error::No repositories found. Aborting."
             exit 1
           fi
-
       - name: Mirror clone all repositories
         id: clone
         env:
