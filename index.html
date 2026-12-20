@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>git.ht1.top アーカイブプロジェクト</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Sticky Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: 60px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      padding: 0 16px;
+      gap: 12px;
+    }
+
+    .menu-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 0.2s, border-color 0.2s, transform 0.1s;
+    }
+
+    .menu-btn:hover {
+      background: var(--accent-soft);
+      border-color: #bfdbfe;
+    }
+
+    .menu-btn:active {
+      transform: scale(0.95);
+    }
+
+    .menu-btn span {
+      display: block;
+      width: 18px;
+      height: 2px;
+      background-color: var(--text);
+      border-radius: 2px;
+      transition: transform 0.22s ease, opacity 0.22s ease;
+    }
+
+    .menu-btn.is-open span:nth-child(1) {
+      transform: translateY(7px) rotate(45deg);
+    }
+
+    .menu-btn.is-open span:nth-child(2) {
+      opacity: 0;
+    }
+
+    .menu-btn.is-open span:nth-child(3) {
+      transform: translateY(-7px) rotate(-45deg);
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      line-height: 1.2;
+    }
+
+    /* Slide-out Drawer Menu */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.38);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+
+    .drawer-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      z-index: 60;
+      width: 280px;
+      max-width: 82vw;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      box-shadow: 0 12px 40px rgba(15, 23, 42, 0.16);
+      transform: translateX(-100%);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+      padding: 18px 14px;
+    }
+
+    .drawer.is-open {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 8px 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .drawer-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .drawer-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 1.4rem;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.18s, color 0.18s;
+    }
+
+    .drawer-close:hover {
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav-item {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      font-weight: 600;
+      padding: 12px 14px;
+      border-radius: 12px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: background-color 0.18s, color 0.18s;
+    }
+
+    .nav-item:hover {
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+
+    .nav-item.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .nav-icon {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+
+    .drawer-footer {
+      margin-top: auto;
+      padding: 14px 8px 4px;
+      border-top: 1px solid var(--border);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* Main Content Container */
+    .container {
+      width: 100%;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+      flex: 1;
+    }
+
+    .view-section {
+      display: none;
+      animation: fadeIn 0.22s ease;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Hero Card */
+    .hero {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      color: #ffffff;
+      border-radius: 20px;
+      padding: 28px 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: -40px;
+      top: -40px;
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(37, 99, 235, 0.35) 0%, rgba(37, 99, 235, 0) 70%);
+      pointer-events: none;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+      border: 1px solid rgba(110, 231, 183, 0.28);
+      margin-bottom: 14px;
+    }
+
+    .badge-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #34d399;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.35rem, 3.8vw, 1.85rem);
+      font-weight: 800;
+      line-height: 1.3;
+      margin-bottom: 10px;
+      letter-spacing: -0.02em;
+    }
+
+    .hero p {
+      font-size: 0.94rem;
+      color: #cbd5e1;
+      max-width: 620px;
+      margin-bottom: 20px;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.1s, background-color 0.2s, border-color 0.2s;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-outline:hover {
+      background: var(--surface-alt);
+      border-color: #cbd5e1;
+    }
+
+    /* Cards & Grids */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .grid .card {
+      margin-bottom: 0;
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .stat-value {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      word-break: break-all;
+    }
+
+    .section-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card p + p {
+      margin-top: 10px;
+    }
+
+    .muted {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    /* Info List */
+    .info-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .info-item {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 6px 14px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+
+    .info-key {
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .info-val {
+      font-weight: 600;
+      color: var(--text);
+      word-break: break-all;
+    }
+
+    /* Code Block */
+    .code-box {
+      position: relative;
+      background: var(--code-bg);
+      color: var(--code-text);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-top: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.83rem;
+      overflow-x: auto;
+    }
+
+    .code-box pre {
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-all;
+      padding-right: 64px;
+    }
+
+    .copy-mini {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.1);
+      color: #f8fafc;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .copy-mini:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    /* Proof Image & Lightbox */
+    .proof-frame {
+      margin-top: 12px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      background: var(--surface-alt);
+      text-align: center;
+    }
+
+    .proof-img {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      cursor: zoom-in;
+      transition: opacity 0.2s;
+    }
+
+    .proof-img:hover {
+      opacity: 0.94;
+    }
+
+    .proof-caption {
+      padding: 10px 14px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .proof-fallback {
+      display: none;
+      padding: 28px 18px;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      line-height: 1.6;
+    }
+
+    .proof-fallback.is-visible {
+      display: block;
+    }
+
+    .proof-fallback code {
+      background: #e2e8f0;
+      color: var(--text);
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.82rem;
+    }
+
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(15, 23, 42, 0.88);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      cursor: zoom-out;
+    }
+
+    .lightbox.is-open {
+      display: flex;
+    }
+
+    .lightbox img {
+      max-width: 100%;
+      max-height: 90vh;
+      border-radius: 12px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+      cursor: default;
+    }
+
+    .lightbox-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(15, 23, 42, 0.65);
+      color: #ffffff;
+      font-size: 1.5rem;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.24);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      z-index: 80;
+    }
+
+    .toast.is-show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 18px 16px 28px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 520px) {
+      .hero {
+        padding: 22px 18px;
+      }
+      .btn-row .btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Sticky Topbar -->
+  <header class="topbar">
+    <button
+      id="menuToggle"
+      class="menu-btn"
+      type="button"
+      aria-label="メニューを開く"
+      aria-expanded="false"
+      aria-controls="sideDrawer"
+    >
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+    <div class="brand">
+      <div class="brand-title">git.ht1.top アーカイブ</div>
+      <div class="brand-sub" id="currentViewLabel">メインメニュー</div>
+    </div>
+  </header>
+
+  <!-- Drawer Backdrop & Side Menu -->
+  <div id="drawerBackdrop" class="drawer-backdrop"></div>
+  <aside id="sideDrawer" class="drawer" aria-hidden="true">
+    <div class="drawer-header">
+      <span class="drawer-title">ナビゲーション</span>
+      <button id="menuClose" class="drawer-close" type="button" aria-label="メニューを閉じる">×</button>
+    </div>
+
+    <nav class="nav-list" aria-label="ページ切り替え">
+      <button class="nav-item active" type="button" data-view="main">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 10.5 12 3l9 7.5"></path>
+          <path d="M5 9.5V20h14V9.5"></path>
+        </svg>
+        メインメニュー
+      </button>
+      <button class="nav-item" type="button" data-view="overview">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"></circle>
+          <line x1="12" y1="8" x2="12" y2="8.01"></line>
+          <line x1="12" y1="12" x2="12" y2="16"></line>
+        </svg>
+        概要
+      </button>
+    </nav>
+
+    <div class="drawer-footer">
+      <div>git.ht1.top アーカイブプロジェクト</div>
+      <div>Forgejo v15.0.8 / Google Drive保存</div>
+    </div>
+  </aside>
+
+  <!-- Main Container -->
+  <main class="container">
+    <!-- View: メインメニュー -->
+    <section id="view-main" class="view-section active" aria-label="メインメニュー">
+      <div class="hero">
+        <div class="badge">
+          <span class="badge-dot"></span>
+          アーカイブ保存済み
+        </div>
+        <h1>git.ht1.top<br>アーカイブプロジェクト</h1>
+        <p>
+          Forgejoサーバー（git.ht1.top）の公開リポジトリを全ブランチ・全履歴ごと mirror クローンし、Google Driveに保管しています。
+        </p>
+        <div class="btn-row">
+          <a
+            class="btn btn-primary"
+            href="https://drive.google.com/drive/mobile/folders/1xNLBBu2bkgXpmcITsnWMwB4B1Cazvowo?sort=13&direction=a"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Google Driveでアーカイブを開く
+          </a>
+          <button id="copyUrlBtn" class="btn btn-secondary" type="button">
+            URLをコピー
+          </button>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <div class="stat-label">対象サーバー</div>
+          <div class="stat-value">https://git.ht1.top</div>
+        </div>
+        <div class="card">
+          <div class="stat-label">ソフトウェア</div>
+          <div class="stat-value">Forgejo v15.0.8</div>
+        </div>
+        <div class="card">
+          <div class="stat-label">保存方式</div>
+          <div class="stat-value">git clone --mirror / ZIP</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">クイックメニュー</h2>
+        <p class="muted" style="margin-bottom: 14px;">
+          左上のメニューボタンから「メインメニュー」と「概要」をいつでも切り替えられます。下のボタンからも移動できます。
+        </p>
+        <div class="btn-row">
+          <button class="btn btn-outline" type="button" data-switch="overview">
+            プロジェクトの概要を見る
+          </button>
+          <button id="jumpProofBtn" class="btn btn-outline" type="button">
+            許可の証拠を見る
+          </button>
+          <a
+            class="btn btn-outline"
+            href="https://git.ht1.top"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            元サイト（git.ht1.top）を開く
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- View: 概要 -->
+    <section id="view-overview" class="view-section" aria-label="概要">
+      <div class="card">
+        <h2 class="section-title">プロジェクトの概要</h2>
+        <p class="muted">
+          このプロジェクトは、Forgejo v15.0.8 で稼働する <strong>https://git.ht1.top</strong> の公開リポジトリを保全するため、APIからリポジトリ一覧をページネーション付きで取得し、すべての履歴・ブランチ・タグを含む mirror 形式で一括バックアップしたものです。
+        </p>
+        <p class="muted">
+          PCを使わずに iPhone のブラウザから Google Colab 経由で実行し、アーカイブ済みの ZIP ファイルとメタデータを Google Drive フォルダに保存しています。
+        </p>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">アーカイブ仕様</h2>
+        <ul class="info-list">
+          <li class="info-item">
+            <span class="info-key">対象URL</span>
+            <span class="info-val">https://git.ht1.top</span>
+          </li>
+          <li class="info-item">
+            <span class="info-key">使用API</span>
+            <span class="info-val">/api/v1/repos/search</span>
+          </li>
+          <li class="info-item">
+            <span class="info-key">クローン形式</span>
+            <span class="info-val">git clone --mirror（*.git ベア形式）</span>
+          </li>
+          <li class="info-item">
+            <span class="info-key">同梱ログ</span>
+            <span class="info-val">repos_metadata.json / succeeded.txt / failed.txt / empty.txt</span>
+          </li>
+          <li class="info-item">
+            <span class="info-key">アーカイブ記録日</span>
+            <span class="info-val">2026-12-20</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">復元方法（PC・端末向け）</h2>
+        <p class="muted">
+          Google Drive からダウンロードした ZIP ファイルを解凍すると、<code>repos/</code> フォルダ内に <code>&lt;owner&gt;__&lt;repo&gt;.git</code> 形式で保存されています。以下のコマンドで通常のリポジトリとして復元できます。
+        </p>
+        <div class="code-box">
+          <button class="copy-mini" type="button" data-copy="unzip forgejo-archive-*.zip&#10;git clone repos/&lt;owner&gt;__&lt;repo&gt;.git">コピー</button>
+          <pre>unzip forgejo-archive-*.zip
+git clone repos/&lt;owner&gt;__&lt;repo&gt;.git</pre>
+        </div>
+      </div>
+
+      <div id="proof-section" class="card">
+        <h2 class="section-title">アーカイブ許可の証拠</h2>
+        <p class="muted">
+          git.ht1.top の本人からアーカイブの許可を得た際の証拠画像です。画像をタップすると拡大表示できます。
+        </p>
+        <div class="proof-frame">
+          <img
+            id="proofImg"
+            class="proof-img"
+            src="/img/syouko.png"
+            alt="本人によるアーカイブ許可の証拠画像"
+            loading="lazy"
+          >
+          <div id="proofFallback" class="proof-fallback">
+            画像 <code>/img/syouko.png</code> が読み込めませんでした。<br>
+            サイト公開時にサーバー上の <code>/img/syouko.png</code> に証拠画像を配置するとここに自動表示されます。
+          </div>
+          <div class="proof-caption">
+            <span>参照パス: <code>/img/syouko.png</code></span>
+            <span id="proofHint">タップで拡大</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">アーカイブファイル</h2>
+        <p class="muted" style="margin-bottom: 14px;">
+          以下の Google Drive フォルダからバックアップファイルを確認・ダウンロードできます。
+        </p>
+        <div class="btn-row">
+          <a
+            class="btn btn-primary"
+            href="https://drive.google.com/drive/mobile/folders/1xNLBBu2bkgXpmcITsnWMwB4B1Cazvowo?sort=13&direction=a"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            アーカイブフォルダを開く
+          </a>
+          <button class="btn btn-outline" type="button" data-switch="main">
+            メインメニューに戻る
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    git.ht1.top アーカイブプロジェクト
+  </footer>
+
+  <!-- Lightbox Modal for Proof Image -->
+  <div id="lightbox" class="lightbox" aria-hidden="true" role="dialog" aria-label="証拠画像の拡大表示">
+    <button id="lightboxClose" class="lightbox-close" type="button" aria-label="拡大表示を閉じる">×</button>
+    <img id="lightboxImg" src="/img/syouko.png" alt="本人によるアーカイブ許可の証拠画像（拡大）">
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const ARCHIVE_URL = "https://drive.google.com/drive/mobile/folders/1xNLBBu2bkgXpmcITsnWMwB4B1Cazvowo?sort=13&direction=a";
+
+      const menuToggle = document.getElementById("menuToggle");
+      const menuClose = document.getElementById("menuClose");
+      const sideDrawer = document.getElementById("sideDrawer");
+      const drawerBackdrop = document.getElementById("drawerBackdrop");
+      const currentViewLabel = document.getElementById("currentViewLabel");
+      const navItems = document.querySelectorAll(".nav-item[data-view]");
+      const switchButtons = document.querySelectorAll("[data-switch]");
+      const sections = {
+        main: document.getElementById("view-main"),
+        overview: document.getElementById("view-overview")
+      };
+      const labels = {
+        main: "メインメニュー",
+        overview: "概要"
+      };
+      const copyUrlBtn = document.getElementById("copyUrlBtn");
+      const miniCopyButtons = document.querySelectorAll(".copy-mini[data-copy]");
+      const jumpProofBtn = document.getElementById("jumpProofBtn");
+      const proofSection = document.getElementById("proof-section");
+      const proofImg = document.getElementById("proofImg");
+      const proofFallback = document.getElementById("proofFallback");
+      const proofHint = document.getElementById("proofHint");
+      const lightbox = document.getElementById("lightbox");
+      const lightboxClose = document.getElementById("lightboxClose");
+      const toast = document.getElementById("toast");
+
+      let toastTimer = null;
+
+      function showToast(message) {
+        toast.textContent = message;
+        toast.classList.add("is-show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.remove("is-show");
+        }, 2200);
+      }
+
+      function setDrawerOpen(open) {
+        sideDrawer.classList.toggle("is-open", open);
+        drawerBackdrop.classList.toggle("is-open", open);
+        menuToggle.classList.toggle("is-open", open);
+        menuToggle.setAttribute("aria-expanded", String(open));
+        menuToggle.setAttribute("aria-label", open ? "メニューを閉じる" : "メニューを開く");
+        sideDrawer.setAttribute("aria-hidden", String(!open));
+      }
+
+      function switchView(viewName) {
+        if (!sections[viewName]) return;
+        Object.keys(sections).forEach((key) => {
+          sections[key].classList.toggle("active", key === viewName);
+        });
+        navItems.forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.view === viewName);
+        });
+        currentViewLabel.textContent = labels[viewName] || "";
+        setDrawerOpen(false);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function copyText(text, successMsg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(
+            () => showToast(successMsg),
+            () => fallbackCopy(text, successMsg)
+          );
+        } else {
+          fallbackCopy(text, successMsg);
+        }
+      }
+
+      function fallbackCopy(text, successMsg) {
+        const textarea = document.createElement("textarea");
+        textarea.value = text;
+        textarea.style.position = "fixed";
+        textarea.style.opacity = "0";
+        document.body.appendChild(textarea);
+        textarea.focus();
+        textarea.select();
+        try {
+          document.execCommand("copy");
+          showToast(successMsg);
+        } catch (err) {
+          showToast("コピーできませんでした");
+        }
+        document.body.removeChild(textarea);
+      }
+
+      menuToggle.addEventListener("click", () => {
+        const isOpen = sideDrawer.classList.contains("is-open");
+        setDrawerOpen(!isOpen);
+      });
+
+      menuClose.addEventListener("click", () => setDrawerOpen(false));
+      drawerBackdrop.addEventListener("click", () => setDrawerOpen(false));
+
+      function setLightboxOpen(open) {
+        lightbox.classList.toggle("is-open", open);
+        lightbox.setAttribute("aria-hidden", String(!open));
+      }
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+          setDrawerOpen(false);
+          setLightboxOpen(false);
+        }
+      });
+
+      navItems.forEach((btn) => {
+        btn.addEventListener("click", () => switchView(btn.dataset.view));
+      });
+
+      switchButtons.forEach((btn) => {
+        btn.addEventListener("click", () => switchView(btn.dataset.switch));
+      });
+
+      copyUrlBtn.addEventListener("click", () => {
+        copyText(ARCHIVE_URL, "Google DriveのURLをコピーしました");
+      });
+
+      miniCopyButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const raw = btn.getAttribute("data-copy") || "";
+          const decoded = raw.replace(/&#10;/g, "\n").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
+          copyText(decoded, "コマンドをコピーしました");
+        });
+      });
+      if (jumpProofBtn) {
+        jumpProofBtn.addEventListener("click", () => {
+          switchView("overview");
+          setTimeout(() => {
+            if (proofSection) {
+              proofSection.scrollIntoView({ behavior: "smooth", block: "start" });
+            }
+          }, 80);
+        });
+      }
+
+      if (proofImg) {
+        proofImg.addEventListener("error", () => {
+          proofImg.style.display = "none";
+          proofFallback.classList.add("is-visible");
+          if (proofHint) proofHint.textContent = "画像未配置";
+        });
+        proofImg.addEventListener("load", () => {
+          proofImg.style.display = "block";
+          proofFallback.classList.remove("is-visible");
+          if (proofHint) proofHint.textContent = "タップで拡大";
+        });
+        proofImg.addEventListener("click", () => {
+          if (proofImg.complete && proofImg.naturalWidth > 0) {
+            setLightboxOpen(true);
+          }
+        });
+        if (proofImg.complete && proofImg.naturalWidth === 0) {
+          proofImg.dispatchEvent(new Event("error"));
+        }
+      }
+
+      if (lightboxClose) {
+        lightboxClose.addEventListener("click", () => setLightboxOpen(false));
+      }
+      if (lightbox) {
+        lightbox.addEventListener("click", (event) => {
+          if (event.target === lightbox) {
+            setLightboxOpen(false);
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
