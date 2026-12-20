@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>git.ht1.top archive (lite)</title>
+</head>
+<body>
+<h1>git.ht1.top アーカイブ (Lite)</h1>
+<p><a href="./archive.zip" download="archive.zip">archive.zip をダウンロード</a></p>
+<p><a href="../">通常版に戻る</a></p>
+<ul>
+<li>対象: https://git.ht1.top (Forgejo v15.0.8)</li>
+<li>形式: ZIP (git clone --mirror)</li>
+<li>ファイル: ./archive.zip</li>
+</ul>
+
+<h2>プロジェクトの概要</h2>
+<p>このプロジェクトは、Forgejo v15.0.8 で稼働する <a href="https://git.ht1.top">https://git.ht1.top</a> の公開リポジトリを保全するため、APIからリポジトリ一覧をページネーション付きで取得し、すべての履歴・ブランチ・タグを含む mirror 形式で一括バックアップしたものです。</p>
+<p>PCを使わずに iPhone のブラウザから Google Colab 経由で実行し、アーカイブ済みの ZIP ファイルとメタデータを Google Drive フォルダに保存しています。</p>
+
+<h2>アーカイブ仕様</h2>
+<ul>
+<li>対象URL: https://git.ht1.top</li>
+<li>使用API: /api/v1/repos/search</li>
+<li>クローン形式: git clone --mirror（*.git ベア形式）</li>
+<li>同梱ログ: repos_metadata.json / succeeded.txt / failed.txt / empty.txt</li>
+<li>アーカイブ記録日: 2026-12-20</li>
+</ul>
+
+<h2>復元方法（PC・端末向け）</h2>
+<p>Google Drive からダウンロードした ZIP ファイルを解凍すると、<code>repos/</code> フォルダ内に <code>&lt;owner&gt;__&lt;repo&gt;.git</code> 形式で保存されています。以下のコマンドで通常のリポジトリとして復元できます。</p>
+<pre><code>unzip forgejo-archive-*.zip
+git clone repos/&lt;owner&gt;__&lt;repo&gt;.git</code></pre>
+</body>
+</html>
